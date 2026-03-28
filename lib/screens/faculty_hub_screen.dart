@@ -45,30 +45,7 @@ class _FacultyHubScreenState extends State<FacultyHubScreen> {
     );
   }
 
-  Widget _glassContainer({required Widget child, EdgeInsetsGeometry? padding, double borderRadius = 24, Color? color}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: color ?? Colors.white.withOpacity(0.4),
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              )
-            ],
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -88,46 +65,43 @@ class _FacultyHubScreenState extends State<FacultyHubScreen> {
       ),
       body: Stack(
         children: [
-          // Background Mesh
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFE8F5E9), Color(0xFFE0F7FA), Color(0xFFEDE7F6)],
+                colors: [Color(0xFFF1F5F9), Color(0xFFFDFCFB), Color(0xFFF1F5F9)],
               ),
             ),
           ),
-          // Blobs
           Positioned(
-            top: 50,
-            left: -100,
+            top: -100,
+            right: -50,
             child: Container(
-              width: 350,
-              height: 350,
+              width: 300,
+              height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
-                  colors: [SchedulaTheme.primaryTeal.withOpacity(0.3), Colors.transparent],
+                  colors: [Colors.blue.withOpacity(0.12), Colors.transparent],
                 ),
               ),
             ),
-          ).animate(onPlay: (controller) => controller.repeat(reverse: true)).moveY(end: 40, duration: 4.seconds, curve: Curves.easeInOut),
-          
+          ).animate(onPlay: (controller) => controller.repeat(reverse: true)).moveY(end: 30, duration: 6.seconds, curve: Curves.easeInOutSine),
           Positioned(
-            bottom: 50,
-            right: -100,
+            bottom: 100,
+            left: -100,
             child: Container(
               width: 400,
               height: 400,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
-                  colors: [Colors.deepPurpleAccent.withOpacity(0.2), Colors.transparent],
+                  colors: [SchedulaTheme.primaryTeal.withOpacity(0.15), Colors.transparent],
                 ),
               ),
             ),
-          ).animate(onPlay: (controller) => controller.repeat(reverse: true)).moveX(end: -30, duration: 5.seconds, curve: Curves.easeInOut),
+          ).animate(onPlay: (controller) => controller.repeat(reverse: true)).moveX(end: 40, duration: 5.seconds, curve: Curves.easeInOut),
 
           SafeArea(
             child: _isLoading
@@ -150,38 +124,67 @@ class _FacultyHubScreenState extends State<FacultyHubScreen> {
   Widget _buildTeacherCard(Teacher teacher) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
-      child: _glassContainer(
+      child: Container(
         padding: const EdgeInsets.all(20),
-        borderRadius: 24,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.blueGrey.shade200.withOpacity(0.2),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.6),
+                    color: SchedulaTheme.primaryTeal.withOpacity(0.08),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.person_pin_rounded, color: SchedulaTheme.primaryTeal, size: 28),
+                  child: const Icon(Icons.person_outline_rounded, color: SchedulaTheme.primaryTeal, size: 18),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     teacher.name,
-                    style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18, color: Colors.blueGrey.shade900),
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 16, color: Colors.blueGrey.shade900),
                   ),
                 ),
-                _iconBtn(Icons.edit_outlined, Colors.blueGrey.shade600, () => _openEditor(teacher: teacher)),
-                _iconBtn(Icons.delete_outline_rounded, Colors.redAccent, () => _confirmDelete(teacher.id!)),
+                Container(
+                  decoration: BoxDecoration(color: Colors.blueGrey.shade50, shape: BoxShape.circle),
+                  child: IconButton(
+                    icon: Icon(Icons.edit_outlined, color: Colors.blueGrey.shade600, size: 18),
+                    onPressed: () => _openEditor(teacher: teacher),
+                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                    padding: EdgeInsets.zero,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  decoration: BoxDecoration(color: Colors.red.shade50, shape: BoxShape.circle),
+                  child: IconButton(
+                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 18),
+                    onPressed: () => _confirmDelete(teacher.id!),
+                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                    padding: EdgeInsets.zero,
+                  ),
+                ),
               ],
             ),
             if (teacher.subjects.isNotEmpty) ...[
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Divider(height: 1, color: Colors.black12),
+              const SizedBox(height: 16),
+              Text(
+                "ASSIGNED SUBJECTS",
+                style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 10, color: Colors.blueGrey.shade400, letterSpacing: 1),
               ),
+              const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -191,31 +194,22 @@ class _FacultyHubScreenState extends State<FacultyHubScreen> {
           ],
         ),
       ),
-    ).animate().fadeIn().moveY(begin: 15, curve: Curves.easeOut);
+    ).animate().fadeIn().moveY(begin: 10, curve: Curves.easeOut);
   }
 
-  Widget _iconBtn(IconData icon, Color color, VoidCallback onTap) {
-    return IconButton(
-      icon: Icon(icon, color: color, size: 22),
-      onPressed: onTap,
-      style: IconButton.styleFrom(
-        backgroundColor: Colors.white.withOpacity(0.5),
-        highlightColor: color.withOpacity(0.1),
-      ),
-    );
-  }
+
 
   Widget _buildChip(String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.6),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white, width: 1.5),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.blueGrey.shade100, width: 1),
       ),
       child: Text(
         label,
-        style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.blueGrey.shade800),
+        style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.blueGrey.shade800),
       ),
     );
   }
@@ -268,7 +262,7 @@ class _FacultyHubScreenState extends State<FacultyHubScreen> {
                   ),
                   Text(
                     teacher == null ? "New Faculty" : "Update Faculty",
-                    style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.blueGrey.shade900),
+                    style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.blueGrey.shade900),
                   ),
                   const SizedBox(height: 24),
                   _field(nameCtrl, "Teacher's Name", Icons.person_outline),
@@ -276,12 +270,12 @@ class _FacultyHubScreenState extends State<FacultyHubScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text("Subjects", style: GoogleFonts.inter(fontWeight: FontWeight.bold, color: Colors.blueGrey.shade800, fontSize: 15)),
+                      Text("SUBJECTS", style: GoogleFonts.inter(fontWeight: FontWeight.w800, color: Colors.blueGrey.shade400, fontSize: 11, letterSpacing: 1)),
                       TextButton.icon(
                         onPressed: () => setSheetState(() => subCtrls.add(TextEditingController())),
-                        icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-                        label: Text("Add subject", style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
-                        style: TextButton.styleFrom(foregroundColor: SchedulaTheme.primaryTeal),
+                        icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
+                        label: Text("Add subject", style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13)),
+                        style: TextButton.styleFrom(foregroundColor: SchedulaTheme.primaryTeal, padding: EdgeInsets.zero),
                       ),
                     ],
                   ),
@@ -300,14 +294,14 @@ class _FacultyHubScreenState extends State<FacultyHubScreen> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  SizedBox(
+                   SizedBox(
                     width: double.infinity,
-                    height: 55,
+                    height: 50,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: SchedulaTheme.primaryTeal,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                       onPressed: () async {
                         if (nameCtrl.text.isEmpty) return;
@@ -320,7 +314,7 @@ class _FacultyHubScreenState extends State<FacultyHubScreen> {
                         _loadData();
                         _notify("Saved successfully");
                       },
-                      child: Text("Confirm & Save", style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                      child: Text("Confirm & Save", style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                     ),
                   ),
                 ],
@@ -335,19 +329,20 @@ class _FacultyHubScreenState extends State<FacultyHubScreen> {
   Widget _field(TextEditingController ctrl, String hint, IconData icon, {bool isSub = false, VoidCallback? onDel}) {
     return TextField(
       controller: ctrl,
-      style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: Colors.blueGrey.shade900),
+      style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: Colors.blueGrey.shade900, fontSize: 14),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.inter(color: Colors.blueGrey.shade400, fontWeight: FontWeight.w500),
-        prefixIcon: Icon(icon, color: Colors.blueGrey.shade400, size: 22),
+        hintStyle: GoogleFonts.inter(color: Colors.blueGrey.shade400, fontWeight: FontWeight.w500, fontSize: 14),
+        prefixIcon: Icon(icon, color: Colors.blueGrey.shade400, size: 20),
         suffixIcon: isSub
-            ? IconButton(icon: const Icon(Icons.remove_circle, color: Colors.redAccent), onPressed: onDel)
+            ? IconButton(icon: const Icon(Icons.remove_circle, color: Colors.redAccent, size: 20), onPressed: onDel)
             : null,
         filled: true,
         fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Colors.black12, width: 1)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.grey.shade200, width: 1.5)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: SchedulaTheme.primaryTeal, width: 2)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.black12, width: 1)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.grey.shade100, width: 1.5)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: SchedulaTheme.primaryTeal, width: 2)),
       ),
     );
   }
@@ -377,14 +372,26 @@ class _FacultyHubScreenState extends State<FacultyHubScreen> {
 
   Widget _buildEmptyState() {
     return Center(
-      child: _glassContainer(
+      child: Container(
+        margin: const EdgeInsets.all(40),
         padding: const EdgeInsets.all(40),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 24, offset: const Offset(0, 10)),
+          ],
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.people_outline_rounded, color: Colors.blueGrey.shade300, size: 60),
-            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(color: Colors.blueGrey.shade50, shape: BoxShape.circle),
+              child: Icon(Icons.people_outline_rounded, color: Colors.blueGrey.shade300, size: 40),
+            ),
+            const SizedBox(height: 24),
             Text(
               "No Faculty Added Yet",
               style: GoogleFonts.poppins(color: Colors.blueGrey.shade600, fontSize: 18, fontWeight: FontWeight.w600),

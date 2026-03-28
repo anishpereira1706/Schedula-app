@@ -1,7 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:intl/intl.dart';
+
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 import 'package:excel/excel.dart';
@@ -9,7 +10,7 @@ import '../models/teacher_model.dart';
 import '../models/subject_model.dart';
 
 class ExportService {
-  Future<void> exportAsPdf({
+  Future<File?> exportAsPdf({
     required Map<String, dynamic> config,
     required List<String> days,
     required List<String> slots,
@@ -159,18 +160,31 @@ class ExportService {
         ),
       );
 
-      final output = await getTemporaryDirectory();
+      Directory? directory;
+      if (Platform.isAndroid) {
+        directory = Directory('/storage/emulated/0/Download/Schedula');
+      } else {
+        final docDir = await getApplicationDocumentsDirectory();
+        directory = Directory('${docDir.path}/Schedula');
+      }
+      
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+
       final title = config['title'].toString().replaceAll(" ", "_");
-      final file = File("${output.path}/$title.pdf");
+      final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+      final file = File("${directory.path}/${title}_$timestamp.pdf");
       await file.writeAsBytes(await pdf.save());
       
-      await Share.shareXFiles([XFile(file.path)], text: 'Here is the timetable pdf: $title');
+      return file;
     } catch (e) {
       debugPrint("Error exporting PDF: $e");
+      return null;
     }
   }
 
-  Future<void> exportAsExcel({
+  Future<File?> exportAsExcel({
     required String title,
     required List<String> days,
     required List<String> slots,
@@ -217,14 +231,27 @@ class ExportService {
       String colLetter = String.fromCharCode(65 + lunchColIndex);
       sheet.merge(CellIndex.indexByString("${colLetter}2"), CellIndex.indexByString("${colLetter}${days.length}"));
 
-      final output = await getTemporaryDirectory();
-      final file = File("${output.path}/$title.xlsx");
+      Directory? directory;
+      if (Platform.isAndroid) {
+        directory = Directory('/storage/emulated/0/Download/Schedula');
+      } else {
+        final docDir = await getApplicationDocumentsDirectory();
+        directory = Directory('${docDir.path}/Schedula');
+      }
+      
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+
+      final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+      final file = File("${directory.path}/${title}_$timestamp.xlsx");
       final bytes = excel.encode()!;
       await file.writeAsBytes(bytes);
 
-      await Share.shareXFiles([XFile(file.path)], text: 'Here is the timetable excel: $title');
+      return file;
     } catch (e) {
       debugPrint("Error exporting Excel: $e");
+      return null;
     }
   }
 }

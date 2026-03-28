@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:share_plus/share_plus.dart';
 import '../utils/theme.dart';
 import '../services/structure_service.dart';
 import '../models/teacher_model.dart';
@@ -44,6 +45,32 @@ class _TimetableGridScreenState extends State<TimetableGridScreen> {
 
   int? _currentArchiveId;
   Map<String, Map<String, dynamic>> _gridData = {};
+  final List<Color> _palette = [
+    Colors.blue.shade700,
+    Colors.red.shade700,
+    Colors.green.shade700,
+    Colors.orange.shade800,
+    Colors.purple.shade700,
+    Colors.pink.shade700,
+    Colors.indigo.shade700,
+    Colors.cyan.shade800,
+    Colors.brown.shade700,
+    Colors.teal.shade700,
+    Colors.deepOrange.shade700,
+    Colors.amber.shade900,
+    Colors.deepPurple.shade700,
+    Colors.blueGrey.shade700,
+    Colors.lime.shade900,
+    const Color(0xFFC2185B), // Maroon-ish Pink
+  ];
+
+  Color _getTeacherColor(Teacher teacher) {
+    // Use unique Database ID if available, otherwise fallback to name hash
+    final int hash = teacher.id ?? teacher.name.hashCode;
+
+    // Pick from the fixed palette
+    return _palette[hash.abs() % _palette.length];
+  }
 
   @override
   void initState() {
@@ -265,6 +292,10 @@ class _TimetableGridScreenState extends State<TimetableGridScreen> {
         ...List.generate(_days.length - 1, (dayIndex) {
           final cellKey = "${dayIndex + 1}_$periodIndex";
           final assigned = _gridData[cellKey];
+          final teacherColor = assigned != null
+              ? _getTeacherColor(assigned['teacher'] as Teacher)
+              : Colors.grey.shade200;
+
           return GestureDetector(
             onTap: () => _openAssignmentPicker(cellKey),
             child: Container(
@@ -272,17 +303,15 @@ class _TimetableGridScreenState extends State<TimetableGridScreen> {
               height: 70,
               decoration: BoxDecoration(
                 color: assigned != null
-                    ? SchedulaTheme.primaryTeal.withOpacity(0.04)
+                    ? teacherColor.withOpacity(0.2)
                     : Colors.white,
                 border: Border(
                   top: BorderSide(color: Colors.grey.shade200),
                   bottom: BorderSide(color: Colors.grey.shade200),
                   right: BorderSide(color: Colors.grey.shade200),
                   left: BorderSide(
-                    color: assigned != null
-                        ? SchedulaTheme.primaryTeal
-                        : Colors.grey.shade200,
-                    width: assigned != null ? 3 : 1,
+                    color: teacherColor,
+                    width: assigned != null ? 5 : 1,
                   ),
                 ),
               ),
@@ -291,12 +320,12 @@ class _TimetableGridScreenState extends State<TimetableGridScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade50,
+                          color: teacherColor.withOpacity(0.1),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.add,
-                          color: Colors.grey.shade400,
+                          color: teacherColor.withOpacity(0.5),
                           size: 20,
                         ),
                       ),
@@ -323,11 +352,7 @@ class _TimetableGridScreenState extends State<TimetableGridScreen> {
                           const Spacer(),
                           Row(
                             children: [
-                              Icon(
-                                Icons.person,
-                                size: 12,
-                                color: SchedulaTheme.primaryTeal,
-                              ),
+                              Icon(Icons.person, size: 12, color: teacherColor),
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
@@ -429,26 +454,84 @@ class _TimetableGridScreenState extends State<TimetableGridScreen> {
       context,
     ).showSnackBar(const SnackBar(content: Text('Generating PDF...')));
 
-    await _exportService.exportAsPdf(
+    final file = await _exportService.exportAsPdf(
       config: widget.config,
       days: _days,
       slots: _slots,
       gridData: _gridData,
       lunchAfter: widget.config['lunchAfter'],
     );
+
+    if (file != null && mounted) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      final controller = ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Saved to Downloads/Schedula!'),
+          duration: const Duration(seconds: 5),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          action: SnackBarAction(
+            label: 'SHARE',
+            textColor: SchedulaTheme.primaryTeal,
+            onPressed: () {
+              Share.shareXFiles([
+                XFile(file.path),
+              ], text: 'Here is the timetable pdf');
+            },
+          ),
+        ),
+      );
+
+      Future.delayed(const Duration(seconds: 5), () {
+        try {
+          controller.close();
+        } catch (_) {}
+      });
+    }
   }
 
   void _exportExcel() async {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Generating Excel...')));
-    await _exportService.exportAsExcel(
+    final file = await _exportService.exportAsExcel(
       title: widget.config['title'].toString().replaceAll(" ", "_"),
       days: _days,
       slots: _slots,
       gridData: _gridData,
       lunchAfter: widget.config['lunchAfter'],
     );
+
+    if (file != null && mounted) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      final controller = ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Saved to Downloads/Schedula!'),
+          duration: const Duration(seconds: 5),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          action: SnackBarAction(
+            label: 'SHARE',
+            textColor: SchedulaTheme.primaryTeal,
+            onPressed: () {
+              Share.shareXFiles([
+                XFile(file.path),
+              ], text: 'Here is the timetable excel');
+            },
+          ),
+        ),
+      );
+
+      Future.delayed(const Duration(seconds: 5), () {
+        try {
+          controller.close();
+        } catch (_) {}
+      });
+    }
   }
 
   void _openAssignmentPicker(String cellKey) {

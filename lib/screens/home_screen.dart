@@ -11,6 +11,7 @@ import '../screens/faculty_hub_screen.dart';
 import '../screens/structure_config_screen.dart';
 import '../screens/timetable_grid_screen.dart';
 import '../services/archive_service.dart';
+import '../screens/institution_profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -26,6 +27,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<ArchiveModel> _archives = [];
   bool _isLoading = true;
   String _userName = "Priya";
+  String _collegeName = "";
+  String _defaultTitle = "";
 
   @override
   void initState() {
@@ -38,6 +41,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final archives = await _archiveService.fetchArchives();
     setState(() {
       _userName = prefs.getString('user_name') ?? "Priya";
+      _collegeName = prefs.getString('college_name') ?? "";
+      _defaultTitle = prefs.getString('default_title') ?? "";
       _archives = archives;
       _isLoading = false;
     });
@@ -152,6 +157,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             },
                             child: _buildPremiumHero(),
                           ),
+                          
+                          _buildSetupBanner(),
                           
                           const SizedBox(height: 24),
                           _sectionHeader("Management"),
@@ -413,14 +420,80 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildSetupBanner() {
+    if (_collegeName.isNotEmpty && _defaultTitle.isNotEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(top: 20),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: Colors.blueGrey.shade100.withOpacity(0.2), blurRadius: 20, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.amber.shade50,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.auto_fix_high_rounded, color: Colors.amber.shade800, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Setup Recommended",
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.blueGrey.shade900),
+                    ),
+                    Text(
+                      "Define your institutional defaults for faster scheduling.",
+                      style: GoogleFonts.inter(fontSize: 12, color: Colors.blueGrey.shade600, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 45,
+            child: ElevatedButton(
+              onPressed: () async {
+                await Navigator.push(context, MaterialPageRoute(builder: (c) => const InstitutionProfileScreen()));
+                _loadData();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: SchedulaTheme.primaryTeal.withOpacity(0.1),
+                foregroundColor: SchedulaTheme.primaryTeal,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: Text("Complete Setup", style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 13)),
+            ),
+          ),
+        ],
+      ),
+    ).animate().fadeIn(delay: 300.ms).slideY(begin: 0.2);
+  }
+
   Widget _sectionHeader(String title) {
     return Text(
       title,
       style: GoogleFonts.poppins(
-        fontSize: 15,
+        fontSize: 14,
         fontWeight: FontWeight.w800,
         color: Colors.blueGrey.shade500,
-        letterSpacing: 1.5,
+        letterSpacing: 1.2,
       ),
     );
   }
