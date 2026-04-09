@@ -43,16 +43,16 @@ class _AppDrawerState extends State<AppDrawer> {
       child: Container(
         decoration: BoxDecoration(
           color: SchedulaTheme.background,
-          borderRadius: const BorderRadius.horizontal(right: Radius.circular(32)),
-          border: Border(
-            right: BorderSide(color: Colors.white, width: 2),
+          borderRadius: const BorderRadius.horizontal(
+            right: Radius.circular(32),
           ),
+          border: Border(right: BorderSide(color: Colors.white, width: 2)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.04),
               blurRadius: 24,
               offset: const Offset(4, 0),
-            )
+            ),
           ],
         ),
         child: SafeArea(
@@ -64,7 +64,10 @@ class _AppDrawerState extends State<AppDrawer> {
               // 2. MENU ITEMS
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 24,
+                  ),
                   physics: const BouncingScrollPhysics(),
                   children: [
                     _drawerTile(
@@ -73,7 +76,12 @@ class _AppDrawerState extends State<AppDrawer> {
                       subtitle: "View your saved grids",
                       onTap: () {
                         Navigator.pop(context);
-                        Navigator.push(context, MaterialPageRoute(builder: (c) => const AllArchivesScreen()));
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (c) => const AllArchivesScreen(),
+                          ),
+                        );
                       },
                     ),
                     const SizedBox(height: 16),
@@ -83,11 +91,19 @@ class _AppDrawerState extends State<AppDrawer> {
                       subtitle: "Exported PDFs & Excel",
                       onTap: () {
                         Navigator.pop(context);
-                        Navigator.push(context, MaterialPageRoute(builder: (c) => const SavedDocumentsScreen()));
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (c) => const SavedDocumentsScreen(),
+                          ),
+                        );
                       },
                     ),
                     const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24.0, horizontal: 16),
+                      padding: EdgeInsets.symmetric(
+                        vertical: 24.0,
+                        horizontal: 16,
+                      ),
                       child: Divider(height: 1, color: Colors.black12),
                     ),
                     _drawerTile(
@@ -96,7 +112,12 @@ class _AppDrawerState extends State<AppDrawer> {
                       subtitle: "Set your default timetable",
                       onTap: () {
                         Navigator.pop(context);
-                        Navigator.push(context, MaterialPageRoute(builder: (c) => const InstitutionProfileScreen()));
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (c) => const InstitutionProfileScreen(),
+                          ),
+                        );
                       },
                     ),
                   ],
@@ -113,8 +134,10 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final String initial = _userName.isNotEmpty ? _userName[0].toUpperCase() : "S";
-    
+    final String initial = _userName.isNotEmpty
+        ? _userName[0].toUpperCase()
+        : "S";
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(28, 40, 24, 30),
@@ -129,8 +152,8 @@ class _AppDrawerState extends State<AppDrawer> {
             color: Color(0x0A000000),
             blurRadius: 20,
             offset: Offset(0, 8),
-          )
-        ]
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,8 +174,8 @@ class _AppDrawerState extends State<AppDrawer> {
                   color: SchedulaTheme.primaryTeal.withOpacity(0.3),
                   blurRadius: 16,
                   offset: const Offset(0, 8),
-                )
-              ]
+                ),
+              ],
             ),
             child: Center(
               child: Text(
@@ -166,7 +189,7 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
           ),
           const SizedBox(height: 20),
-          
+
           Text(
             "Hello, $_userName!",
             style: GoogleFonts.poppins(
@@ -190,7 +213,12 @@ class _AppDrawerState extends State<AppDrawer> {
     );
   }
 
-  Widget _drawerTile({required IconData icon, required String title, required String subtitle, required VoidCallback onTap}) {
+  Widget _drawerTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.7),
@@ -201,7 +229,7 @@ class _AppDrawerState extends State<AppDrawer> {
             color: Colors.black.withOpacity(0.03),
             blurRadius: 15,
             offset: const Offset(0, 5),
-          )
+          ),
         ],
       ),
       child: Material(
@@ -270,7 +298,11 @@ class _AppDrawerState extends State<AppDrawer> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, -5)),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 10,
+              offset: const Offset(0, -5),
+            ),
           ],
         ),
         child: Column(
@@ -283,7 +315,11 @@ class _AppDrawerState extends State<AppDrawer> {
                     color: Colors.blueGrey.shade50,
                     shape: BoxShape.circle,
                   ),
-                  child: const FaIcon(FontAwesomeIcons.code, size: 14, color: SchedulaTheme.primaryTeal),
+                  child: const FaIcon(
+                    FontAwesomeIcons.code,
+                    size: 14,
+                    color: SchedulaTheme.primaryTeal,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -292,24 +328,40 @@ class _AppDrawerState extends State<AppDrawer> {
                     children: [
                       Text(
                         "DEVELOPED BY",
-                        style: GoogleFonts.inter(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.blueGrey.shade400, letterSpacing: 1.5),
+                        style: GoogleFonts.inter(
+                          fontSize: 7,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.blueGrey.shade400,
+                          letterSpacing: 1.0,
+                        ),
                       ),
                       Text(
                         "Anish Pereira",
-                        style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.blueGrey.shade800),
+                        style: GoogleFonts.poppins(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blueGrey.shade800,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => launchUrl(Uri.parse("https://github.com/anishpereira1706"), mode: LaunchMode.externalApplication),
+                  onTap: () => launchUrl(
+                    Uri.parse("https://github.com/anishpereira1706"),
+                    mode: LaunchMode.externalApplication,
+                  ),
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: Colors.blueGrey.shade900,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const FaIcon(FontAwesomeIcons.github, size: 16, color: Colors.white),
+                    child: const FaIcon(
+                      FontAwesomeIcons.github,
+                      size: 16,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],
@@ -322,8 +374,13 @@ class _AppDrawerState extends State<AppDrawer> {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                "VERSION 1.0.0",
-                style: GoogleFonts.inter(fontSize: 8, fontWeight: FontWeight.w900, color: Colors.blueGrey.shade400, letterSpacing: 1),
+                "VERSION 1.2.0",
+                style: GoogleFonts.inter(
+                  fontSize: 8,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.blueGrey.shade400,
+                  letterSpacing: 1,
+                ),
               ),
             ),
           ],

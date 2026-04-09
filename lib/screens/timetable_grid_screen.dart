@@ -463,8 +463,8 @@ class _TimetableGridScreenState extends State<TimetableGridScreen> {
     );
 
     if (file != null && mounted) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      final controller = ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Saved to Downloads/Schedula!'),
           duration: const Duration(seconds: 5),
@@ -483,12 +483,6 @@ class _TimetableGridScreenState extends State<TimetableGridScreen> {
           ),
         ),
       );
-
-      Future.delayed(const Duration(seconds: 5), () {
-        try {
-          controller.close();
-        } catch (_) {}
-      });
     }
   }
 
@@ -505,8 +499,8 @@ class _TimetableGridScreenState extends State<TimetableGridScreen> {
     );
 
     if (file != null && mounted) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      final controller = ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Saved to Downloads/Schedula!'),
           duration: const Duration(seconds: 5),
@@ -525,12 +519,6 @@ class _TimetableGridScreenState extends State<TimetableGridScreen> {
           ),
         ),
       );
-
-      Future.delayed(const Duration(seconds: 5), () {
-        try {
-          controller.close();
-        } catch (_) {}
-      });
     }
   }
 

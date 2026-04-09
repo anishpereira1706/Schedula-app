@@ -54,7 +54,7 @@ class ExportService {
                         alignment: pw.Alignment.center,
                         child: pw.Text(
                           "LUNCH BREAK", 
-                          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 13, letterSpacing: 8, color: PdfColors.grey600),
+                          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 13, letterSpacing: 2, color: PdfColors.grey600),
                         ),
                       )
                     )
@@ -74,7 +74,7 @@ class ExportService {
                   width: colWidth, height: 40, decoration: pw.BoxDecoration(border: pw.Border.all(color: pdfColor, width: 0.5)),
                   child: pw.Center(
                     child: pw.Text(
-                      gridData["${d}_$p"] != null ? "${(gridData["${d}_$p"]!['subject'] as Subject).name}\n(${(gridData["${d}_$p"]!['teacher'] as Teacher).name})" : "", 
+                      gridData["${d}_$p"] != null ? "${(gridData["${d}_$p"]!['subject'] as Subject).name}\n${(gridData["${d}_$p"]!['teacher'] as Teacher).name}" : "", 
                       style: const pw.TextStyle(fontSize: 8), 
                       textAlign: pw.TextAlign.center
                     )
@@ -103,7 +103,7 @@ class ExportService {
                         alignment: pw.Alignment.center,
                         child: pw.Text(
                           "LUNCH BREAK", 
-                          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 13, letterSpacing: 8, color: PdfColors.grey600),
+                          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 13, letterSpacing: 2, color: PdfColors.grey600),
                         ),
                       )
                     )
@@ -216,7 +216,7 @@ class ExportService {
           if (assigned != null) {
             String sub = (assigned['subject'] as Subject).name;
             String tchr = (assigned['teacher'] as Teacher).name;
-            row.add(TextCellValue("$sub ($tchr)"));
+            row.add(TextCellValue("$sub\n$tchr"));
           } else {
             row.add(TextCellValue("-"));
           }

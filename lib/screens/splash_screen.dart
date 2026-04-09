@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // Import this
+
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/theme.dart';
 
@@ -109,35 +109,7 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
             
-            // NEW FOOTER: GitHub + Full Name
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.all(40.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const FaIcon(
-                      FontAwesomeIcons.github,
-                      size: 20,
-                      color: SchedulaTheme.textGrey,
-                    ).animate().fadeIn(delay: 1500.ms).scale(duration: 300.ms),
-                    
-                    const SizedBox(height: 12),
-                    
-                    Text(
-                      "DEVELOPED BY ANISH PEREIRA",
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: SchedulaTheme.textGrey.withOpacity(0.6),
-                        letterSpacing: 2.5,
-                      ),
-                    ).animate().fadeIn(delay: 1800.ms),
-                  ],
-                ),
-              ),
-            ),
+
           ],
         ),
       ),

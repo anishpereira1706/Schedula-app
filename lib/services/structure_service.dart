@@ -18,10 +18,10 @@ class StructureService {
         }
 
         DateTime end = current.add(const Duration(hours: 1));
-        // Format as "9AM-10AM" to match the Excel sheet
-        String startStr = DateFormat("hA").format(current);
-        String endStr = DateFormat("hA").format(end);
-        slots.add("$startStr-$endStr");
+        // Format as "9AM - 10AM" to match the Excel sheet
+        String startStr = DateFormat("h a").format(current).replaceAll(" ", "").toUpperCase();
+        String endStr = DateFormat("h a").format(end).replaceAll(" ", "").toUpperCase();
+        slots.add("$startStr - $endStr");
         
         current = end;
       }
